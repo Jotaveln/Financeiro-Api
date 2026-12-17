@@ -1,157 +1,184 @@
 # Financeiro-Api
 
-Sistema de gestão financeira pessoal com API ASP.NET Core 10, PostgreSQL/EF Core e frontend Next.js em JavaScript. A interface está em português do Brasil e usa BRL como moeda padrão.
+Aplicação web para organização de finanças pessoais, com API em ASP.NET Core e interface em Next.js. O projeto reúne autenticação, gestão de movimentações e módulos financeiros em uma única aplicação.
 
-> **Status de verificação:** a estrutura e o código foram gerados no Windows com .NET SDK 10.0.401, Node 24.20 e npm 11.19. O Docker, PostgreSQL local, `psql` e GitHub CLI não estavam instalados durante a preparação; portanto, `docker compose`, migrations contra banco real e publicação remota precisam ser executados em um ambiente que tenha essas ferramentas. O `npm install`/build depende da permissão da máquina para baixar pacotes.
+<p align="center">
+  <a href="https://financeiro-api-frontend.vercel.app">Abrir aplicação</a>
+</p>
 
-## Estrutura
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/ASP.NET_Core-10-512BD4?logo=dotnet&logoColor=white" alt="ASP.NET Core 10" />
+  <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 17" />
+  <img src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/JavaScript-ES-F7DF1E?logo=javascript&logoColor=000" alt="JavaScript" />
+</p>
+
+## Visão geral
+
+O Financeiro-Api permite acompanhar contas, receitas, despesas e outros compromissos financeiros. A aplicação foi desenvolvida como projeto de portfólio, com foco em organização por camadas, regras de negócio, persistência relacional, autenticação e separação dos dados por usuário.
+
+## Funcionalidades
+
+- **Autenticação e conta:** cadastro, login, renovação de sessão, logout e gerenciamento de perfil.
+- **Movimentações:** contas, categorias, receitas, despesas e transferências.
+- **Cartões:** compras, parcelamento, faturas e pagamentos.
+- **Planejamento:** orçamentos, metas financeiras e contribuições.
+- **Outros módulos:** investimentos, dívidas e assinaturas.
+- **Acompanhamento:** dashboard, relatórios, pesquisa e exportação de transações em CSV.
+
+## Tecnologias
+
+| Área | Tecnologias |
+| --- | --- |
+| Backend | C#, .NET 10, ASP.NET Core Web API |
+| Persistência | Entity Framework Core, PostgreSQL, Npgsql |
+| Autenticação | ASP.NET Core Identity, JWT e refresh tokens |
+| Frontend | JavaScript, Next.js 15, React 19 |
+| Interface e dados | Tailwind CSS, React Query, Recharts |
+| Testes | xUnit, Vitest e Testing Library |
+| Ambiente | Docker Compose |
+
+## Organização do projeto
+
+A solução está dividida em camadas no backend e mantém o frontend como aplicação independente.
 
 ```text
 Financeiro-Api/
-├── Financeiro-Api.sln
 ├── backend/
-│   ├── Dockerfile
 │   ├── src/
-│   │   ├── Financeiro.Api/            # API, controllers, middleware e composição
-│   │   ├── Financeiro.Application/   # DTOs e contratos
-│   │   ├── Financeiro.Domain/        # Entidades, enums e regras
-│   │   └── Financeiro.Infrastructure/# EF Core, Identity, tokens, seed
+│   │   ├── Financeiro.Api/             # Endpoints e composição da aplicação
+│   │   ├── Financeiro.Application/     # Contratos e casos de aplicação
+│   │   ├── Financeiro.Domain/          # Entidades e regras de domínio
+│   │   └── Financeiro.Infrastructure/ # EF Core, Identity e persistência
 │   └── tests/
-├── frontend/                          # Next.js App Router, JavaScript
-├── docs/
+│       ├── Financeiro.UnitTests/
+│       └── Financeiro.IntegrationTests/
+├── frontend/                           # Aplicação Next.js
+├── docs/                               # Arquitetura, API, dados e operação
 ├── scripts/
 ├── docker-compose.yml
-└── .env.example
+└── Financeiro-Api.sln
 ```
 
-## Requisitos
+Mais detalhes estão em [docs/architecture.md](docs/architecture.md) e [docs/data-model.md](docs/data-model.md).
 
-- .NET SDK 10.0.401 ou compatível com `global.json`.
-- Visual Studio 2026 com workload ASP.NET e desenvolvimento web, ou CLI .NET.
-- Node.js 24+ e npm 11+.
-- PostgreSQL 15+ local/gerenciado, ou Docker Desktop.
-- Git. GitHub CLI é opcional para criar o repositório remoto.
+## Executar localmente
 
-## Configuração local
+### Pré-requisitos
 
-1. Copie `.env.example` para `.env` (PowerShell: `Copy-Item .env.example .env`) e troque a senha/chave JWT.
-2. Defina as mesmas variáveis no ambiente do processo da API. A API aceita `ConnectionStrings__Postgres` ou `ConnectionStrings__DefaultConnection`; em produção use um secret manager.
-3. Para execução local, prefira `ConnectionStrings__Postgres`:
+- .NET SDK 10
+- Node.js 24 ou compatível com o projeto
+- PostgreSQL 17 ou Docker Desktop
+- Git
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/Jotaveln/Financeiro-Api.git
+cd Financeiro-Api
+```
+
+### 2. Configurar o backend
+
+Inicie um PostgreSQL local e configure as variáveis de ambiente da API. Exemplo em PowerShell:
 
 ```powershell
-$env:ConnectionStrings__Postgres = "Host=localhost;Port=5432;Database=financeiro;Username=financeiro;Password=change-me"
-$env:Jwt__Key = "uma-chave-local-com-mais-de-32-caracteres"
+$env:ConnectionStrings__Postgres = "Host=localhost;Port=5432;Database=financeiro;Username=financeiro;Password=SUA_SENHA"
+$env:Jwt__Key = "substitua-por-uma-chave-aleatoria-com-mais-de-32-caracteres"
 $env:Jwt__Issuer = "Financeiro.Api"
 $env:Jwt__Audience = "Financeiro.Web"
 $env:Auth__CookieSameSite = "Lax"
 $env:Cors__Origins__0 = "http://localhost:3000"
 ```
 
-4. Configure `frontend/.env.local`:
+Restaure as ferramentas, aplique as migrations e inicie a API:
 
-```text
+```powershell
+dotnet restore Financeiro-Api.sln
+dotnet tool restore
+dotnet ef database update --context FinanceiroDbContext --project backend/src/Financeiro.Infrastructure/Financeiro.Infrastructure.csproj --startup-project backend/src/Financeiro.Api/Financeiro.Api.csproj
+dotnet run --project backend/src/Financeiro.Api/Financeiro.Api.csproj --urls http://localhost:8080
+```
+
+Em Development, o Swagger fica disponível em `http://localhost:8080/swagger`. Os health checks são `/health/live` e `/health/ready`.
+
+### 3. Configurar o frontend
+
+Crie `frontend/.env.local`:
+
+```env
 NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
 NEXT_PUBLIC_DEMO_MODE=false
 ```
 
-O modo demo do frontend é opt-in: só use `NEXT_PUBLIC_DEMO_MODE=true` para explorar a interface sem API; ele não substitui o backend.
-
-## PostgreSQL e migrations
-
-Com PostgreSQL disponível, crie o banco e aplique o schema:
+Instale as dependências e inicie o Next.js:
 
 ```powershell
-dotnet restore Financeiro-Api.sln
-dotnet tool restore # restaura o manifesto local dotnet-tools.json
-dotnet ef migrations list --context FinanceiroDbContext --project backend/src/Financeiro.Infrastructure/Financeiro.Infrastructure.csproj --startup-project backend/src/Financeiro.Api/Financeiro.Api.csproj
-dotnet ef database update --context FinanceiroDbContext --project backend/src/Financeiro.Infrastructure/Financeiro.Infrastructure.csproj --startup-project backend/src/Financeiro.Api/Financeiro.Api.csproj
-```
-
-O seed só roda em Development quando `Seed__Enabled=true`. Use `Seed__Email` e `Seed__Password` no ambiente; não coloque credenciais reais no Git. O valor padrão é `false`. Para aplicar a migration sem `EnsureCreated`, habilite `Database__ApplyMigrations=true` somente durante um release controlado; a API executa `Database.MigrateAsync()` antes de aceitar requests.
-
-## Executar backend
-
-```powershell
-dotnet restore Financeiro-Api.sln
-dotnet build Financeiro-Api.sln --configuration Debug
-dotnet run --project backend/src/Financeiro.Api --urls http://localhost:8080
-```
-
-Swagger fica disponível em `http://localhost:8080/swagger` no ambiente Development. Health checks: `/health/live` (processo) e `/health/ready` (PostgreSQL).
-
-No Visual Studio, abra `Financeiro-Api.sln`, defina `Financeiro.Api` como Startup Project e configure as variáveis de ambiente do perfil de execução.
-
-## Executar frontend
-
-```powershell
-Set-Location frontend
-npm install
+cd frontend
+npm ci
 npm run dev
 ```
 
-Abra `http://localhost:3000`. Para uma validação de produção:
+A interface ficará disponível em `http://localhost:3000`.
 
-```powershell
-npm run lint
-npm test -- --run
-npm run build
-npm start
-```
+> O modo de demonstração é opcional e pode ser ativado com `NEXT_PUBLIC_DEMO_MODE=true`. Nesse modo, os dados demonstrativos não representam persistência no backend.
 
-## Docker
+### Executar com Docker
 
-Docker não estava instalado no ambiente de criação, então os comandos abaixo são preparação e não foram declarados como executados:
+O Docker Compose disponibiliza a API e o PostgreSQL. Copie o arquivo de exemplo, ajuste os valores locais e suba os serviços:
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build
 ```
 
-A API fica em `http://localhost:8080` e o PostgreSQL em `localhost:5432`. Para parar: `docker compose down`; para remover dados: `docker compose down -v`.
+Não reutilize os valores de exemplo em produção. O frontend pode ser iniciado separadamente conforme as instruções acima.
 
-## API
+## Testes e validações
 
-Todas as rotas privadas usam `Authorization: Bearer <access_token>` e começam por `/api/v1`.
+Backend:
 
-- `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`.
-- `GET/PUT /users/me`, `POST /users/change-password`, `PUT /users/settings`; configurações atualizam perfil, preferências e senha, e a troca de senha revoga as sessões de refresh ativas.
-- CRUD: `/accounts`, `/categories`, `/transactions`, `/credit-cards`, `/budgets`, `/goals`, `/investments`, `/debts`, `/subscriptions`.
-- Fluxos: `POST /transfers`, `POST /credit-cards/{id}/purchases`, `GET /credit-cards/{id}/invoices`, `POST /credit-cards/invoices/{id}/pay`, `POST /goals/{id}/contributions`.
-- Análise: `GET /dashboard`, `/reports/summary`, `/search`, `/notifications`; o dashboard lista até 20 próximos eventos financeiros reais e notifications usam geração idempotente.
-- CSV: `GET /import-export/transactions.csv`, `POST /import-export/transactions/preview`.
+```powershell
+dotnet test Financeiro-Api.sln --configuration Release
+```
 
-Detalhes, corpos JSON e respostas devem ser consultados no Swagger ou em `docs/api.md`.
+Frontend:
+
+```powershell
+cd frontend
+npm ci
+npm run lint
+npm test -- --run
+npm run build
+```
+
+Os testes de integração que dependem de PostgreSQL/Docker precisam de um ambiente de teste configurado. Não utilize uma conexão de produção para executá-los.
 
 ## Segurança
 
-Senhas são gerenciadas pelo ASP.NET Identity. Refresh tokens são armazenados com hash e rotacionados. O fluxo de recuperação sempre retorna resposta genérica; links só são enviados pelo `Email:WebhookUrl` configurado. Em produção, use HTTPS, chave JWT aleatória com pelo menos 32 caracteres, CORS restrito, cookies seguros, PostgreSQL gerenciado com TLS, logs sem dados sensíveis e secrets do provedor.
+O projeto utiliza ASP.NET Core Identity para gerenciamento de usuários, JWT para autenticação da API e refresh tokens armazenados como hash e rotacionados. Os registros financeiros são associados ao usuário autenticado, com filtros de consulta e validações para reduzir o risco de acesso cruzado entre contas.
 
-## Deploy
+Credenciais, chaves JWT e strings de conexão reais devem ser configuradas por variáveis de ambiente ou pelo gerenciador de segredos do provedor. Nunca publique esses valores no repositório.
 
-- **Frontend:** Vercel, Root Directory `frontend`, Build `npm run build`, variável `NEXT_PUBLIC_API_URL` apontando para a API HTTPS.
-- **Backend:** Render, Railway, Azure Container Apps/App Service ou Fly.io usando `backend/Dockerfile`; configure `ASPNETCORE_ENVIRONMENT=Production`, `PORT` (Render), `ConnectionStrings__Postgres`, `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`, `Cors__Origins__0`, `Frontend__Url`, `Auth__CookieSameSite=None`, `Database__ApplyMigrations` durante o release inicial, `Seed__Enabled=false` e SMTP/webhook. ASP.NET Core não deve ser forçado dentro da Vercel.
-- **Banco:** Neon, Supabase ou PostgreSQL gerenciado equivalente. Aplique migrations em pipeline controlado antes de liberar a aplicação.
+Consulte [docs/security.md](docs/security.md) para conhecer os controles e os pontos que ainda exigem validação.
 
-Passos detalhados estão em `docs/deployment.md`. Backup, restore, retenção e recuperação estão em `docs/backup-recovery.md`.
+## Documentação
 
-## GitHub
+- [Arquitetura](docs/architecture.md)
+- [Modelo de dados](docs/data-model.md)
+- [Referência da API](docs/api.md)
+- [Segurança](docs/security.md)
+- [Deploy](docs/deployment.md)
+- [Backup e recuperação](docs/backup-recovery.md)
 
-O Git local deve ser criado com os arquivos ignorados por `.gitignore`. Como GitHub CLI não estava disponível, não se deve afirmar que o remoto foi criado. Depois de autenticar:
+## Escopo atual
 
-```powershell
-gh auth login
-gh repo create Financeiro-Api --private --source . --remote origin --push
-```
+O projeto continua em evolução. Algumas limitações conhecidas:
 
-Alternativa: crie o repositório vazio na interface do GitHub e execute `git remote add origin <URL>` e `git push -u origin main`.
+- Os preços de investimentos são informados manualmente; não há integração com provedores de cotação.
+- O preview de CSV permite analisar o arquivo, mas a importação persistente ainda não está implementada.
+- Preferências granulares de notificações ainda não são persistidas.
+- A validação ponta a ponta depende de ambiente PostgreSQL e dos serviços de infraestrutura configurados.
 
-## Limitações conhecidas
-
-- O preço de investimentos é informado manualmente; não há dependência de API paga.
-- Exportação obrigatória é CSV; Excel/PDF não fazem parte do núcleo atual.
-- Preferências granulares de notificações não são persistidas: não existem campos correspondentes em `UserSettings`.
-- O preview de importação CSV apenas analisa o arquivo; a importação persistente de transações ainda não existe. A exportação CSV usa endpoint protegido, Bearer em memória, refresh após `401` e download via `Blob`.
-- A integração PostgreSQL real depende de Docker ou de uma `TEST_CONNECTION_STRING` de teste explicitamente autorizada; sem essa variável a suíte é bloqueada, e não há conexão de produção alternativa. Esta rodada não aplicou migration, não validou produção e não executou E2E.
-- A auditoria npm encontrou 21 vulnerabilidades (16 moderadas, 3 altas e 2 críticas), concentradas em tooling/build/testes; as correções principais exigem Vitest 5 e upgrades de lint/Next que devem ser tratados em rodada própria de compatibilidade. `npm audit fix --force` não foi executado.
-- Error boundary e loading boundary segmentados estão ativos; o modal possui foco inicial, retorno de foco, Escape, `aria-modal` e focus trap. Não há E2E/browser automatizado nesta máquina e a validação visual manual continua pendente.
-- Build npm e testes E2E devem ser executados em máquina com as dependências instaladas.
+O sistema é um projeto de portfólio e não deve ser utilizado como serviço financeiro ou para armazenar dados bancários reais.
