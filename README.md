@@ -11,7 +11,7 @@ Aplicação web para organização de finanças pessoais, com API em ASP.NET Cor
   <img src="https://img.shields.io/badge/ASP.NET_Core-10-512BD4?logo=dotnet&logoColor=white" alt="ASP.NET Core 10" />
   <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 17" />
   <img src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white" alt="Next.js 15" />
-  <img src="https://img.shields.io/badge/JavaScript-ES- F7DF1E?logo=javascript&logoColor=000" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/JavaScript-ES-F7DF1E?logo=javascript&logoColor=000" alt="JavaScript" />
 </p>
 
 ## Visão geral
